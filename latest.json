@@ -1,8 +1,9 @@
 {
-  "version": "1.0.0",
-  "release_url": "https://github.com/Teobokki/fireout-online/releases/tag/v1.0.0",
-  "url": "https://github.com/Teobokki/fireout-online/releases/download/v1.0.0/FIREOUT-ONLINE-Setup-1.0.0.exe",
-  "installer_url": "https://github.com/Teobokki/fireout-online/releases/download/v1.0.0/FIREOUT-ONLINE-Setup-1.0.0.exe",
-  "full_url": "https://github.com/Teobokki/fireout-online/releases/download/v1.0.0/FIREOUT-ONLINE-1.0.0-Windows-x64.zip",
-  "notes": "First release. Play as Elijer, a masked hacker, in Kagehara. Hold E to hack the city with EX OS HACKERIA. Skippable boot: REX ENGINE, then EX ROMANIA, then the title screen. Developed by EX ROMANIA. Published by EX Inc. ©2026 EX ROMANIA/EX INC."
+  "version": "1.0.1",
+  "release_url": "https://github.com/Teobokki/fireout-online/releases/tag/v1.0.1",
+  "url": "https://github.com/Teobokki/fireout-online/releases/download/v1.0.1/FIREOUT-ONLINE-Setup-1.0.1.exe",
+  "installer_url": "https://github.com/Teobokki/fireout-online/releases/download/v1.0.1/FIREOUT-ONLINE-Setup-1.0.1.exe",
+  "notes": "E now opens the pause menu (press E again to resume). Esc no longer pauses: it is reserved for the HYPERION DIGITAL EX in-game overlay and still closes menus, phone and other windows. Interact / start event / enter FRGARAGE moved from E to V (gamepad X too) and the hold-E hacking is now hold V. Gamepad Start also opens the pause menu. E does not pause while typing in a pause sub-screen (ADD MONEY). New: FIREOUT ONLINE now also ships a standalone portable .exe next to the Setup installer. Controls and on-screen hints updated.",
+  "portable_url": "https://github.com/Teobokki/fireout-online/releases/download/v1.0.1/FIREOUT-ONLINE-Portable.exe",
+  "released": "2026-12-14"
 }
