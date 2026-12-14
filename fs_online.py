@@ -605,7 +605,7 @@ class Online:
             U.text(o, c[0], (0.1, yy - 0.01), 0.034, fg=c[2] + (1,))
             self._btn(o, "<", (-0.25, yy), lambda key=key: cyc(key, -1), w=0.03, h=0.03, sc=0.03)
             self._btn(o, ">", (0.5, yy), lambda key=key: cyc(key, 1), w=0.03, h=0.03, sc=0.03)
-        U.text(o, ("MATCH LENGTH  UNLIMITED - the clock counts up, end it any time with END MATCH (Esc)" if not st["min"] else
+        U.text(o, ("MATCH LENGTH  UNLIMITED - the clock counts up, end it any time with END MATCH (E menu)" if not st["min"] else
                    "MATCH LENGTH  %d min (90' on the clock)" % st["min"]) + ("  -  your setting applies to everyone" if self.sess is not None and self.sess.role == "host" else ""),
                (0, 0.2), 0.028, font=U.FONT_PLAIN)
         for k, mn in enumerate((0, 4, 8, 12, 90)):
@@ -621,7 +621,7 @@ class Online:
             U.text(o, "Online matches are started by the session host - you'll be pulled in automatically.", (0, -0.14), 0.026, fg=CY_, font=U.FONT_PLAIN)
         else:
             U.text(o, "Host a session first to play ONLINE with friends (AI fills the empty spots).", (0, -0.14), 0.026, fg=CY_, font=U.FONT_PLAIN)
-        U.text(o, "WASD move   SPACE pass   F shoot   R tackle   SHIFT sprint  -  or walk / take a JP TAXI to the stadium and press [E]",
+        U.text(o, "WASD move   SPACE pass   F shoot   R tackle   SHIFT sprint  -  or walk / take a JP TAXI to the stadium and press [V]",
                (0, -0.3), 0.024, fg=(0.8, 0.85, 1, 1), font=U.FONT_PLAIN)
         self._btn(o, "BACK", (0, -0.62), lambda: self.goto("main"))
 

@@ -1,4 +1,4 @@
-#define MyVer "1.0.0"
+#define MyVer "1.0.1"
 [Setup]
 AppId={{EB2E0F1F-3094-46A7-A749-4D754A5D3244}
 AppName=FIREOUT ONLINE

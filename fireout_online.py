@@ -3,7 +3,7 @@
 import os, sys, json, time, math, random, threading, tempfile, urllib.request, shutil, traceback
 
 APP_NAME = "FIREOUT ONLINE"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.0.1"
 REPO = "Teobokki/fireout-online"
 UPDATE_URL = "https://raw.githubusercontent.com/%s/main/latest.json" % REPO
 RELEASES_URL = "https://github.com/%s/releases/latest" % REPO
@@ -358,8 +358,8 @@ class App(ShowBase):
             if devs:
                 self.gp = devs[0]; self.attach_input_device(self.gp, prefix="gp")
                 self.pad = {}
-                for b, k in (("gp-face_a", "f"), ("gp-face_b", "h"), ("gp-face_y", "c"), ("gp-back", "r"), ("gp-start", "escape"),
-                             ("gp-face_x", "e"), ("gp-lshoulder", "q"), ("gp-dpad_up", "t")):
+                for b, k in (("gp-face_a", "f"), ("gp-face_b", "h"), ("gp-face_y", "c"), ("gp-back", "r"), ("gp-start", "e"),
+                             ("gp-face_x", "v"), ("gp-lshoulder", "q"), ("gp-dpad_up", "t")):
                     self.accept(b, lambda k=k: messenger.send(k))
         except Exception as e:
             log_error("gamepad: %r" % e)
@@ -656,7 +656,7 @@ class App(ShowBase):
         self.task_mgr.remove("pp-pulse"); self.ignore("fs-anykey")
         s = self.new_screen(1.0); s["frameColor"] = (0.02, 0.01, 0.05, 1)
         U.text(s, "Entering Kagehara...", (0, 0.05), 0.07, fg=U.CYAN)
-        U.text(s, "Tip: Hold E to hack the city with EX OS HACKERIA. Q opens the skill tree, T opens the phone, F takes any car.", (0, -0.1), 0.036, font=U.FONT_PLAIN)
+        U.text(s, "Tip: Hold V to hack the city with EX OS HACKERIA. Q opens the skill tree, T opens the phone, F takes any car.", (0, -0.1), 0.036, font=U.FONT_PLAIN)
         save = self.load_save()
         self.show_stage(False)
         def go(task):
@@ -882,7 +882,7 @@ class App(ShowBase):
             U.text(o, "System sound on  ·  No mic  ·  F9  ·  Downloads", (0, y0 - 0.155), 0.018, fg=(0.7, 0.7, 0.75, 1), font=U.FONT_PLAIN)
             if active:
                 self.task_mgr.add(self._pause_rec_tick, "pause-rec-tick")
-        self.accept("escape", self.hide_pause)
+        self.accept("e", self.pause_e)   # E toggles the pause menu; Esc is reserved for the store overlay
 
     @staticmethod
     def _rec_fmt(s):
@@ -952,7 +952,7 @@ class App(ShowBase):
                      (0, -0.62), 0.032, fg=(1.0, 0.5, 0.45, 1) if block else (0.85, 0.9, 1, 1), font=U.FONT_PLAIN)
         def close():
             if self.money_ui: self.money_ui.destroy(); self.money_ui = None
-            self.accept("escape", self.hide_pause)
+            self.accept("escape", self.game.key_esc)
             if self.pause_ui: self.pause_ui.show()
         def pick(fid):
             b = g.food_block()
@@ -1007,7 +1007,7 @@ class App(ShowBase):
             build()
         build()
         def close():
-            self.money_ui.destroy(); self.money_ui = None; self.accept("escape", self.hide_pause)
+            self.money_ui.destroy(); self.money_ui = None; self.accept("escape", self.game.key_esc)
             if self.pause_ui: self.pause_ui.show()
         U.button(o, "BACK", (0.9, -0.56), close, w=0.2, h=0.045, scale=0.04, hint="Esc")
         self.accept("escape", close); o.close = close; o.pick = pick
@@ -1049,10 +1049,15 @@ class App(ShowBase):
         U.button(o, "CLEAR", (-0.25, -0.2), lambda: (ent.enterText(""), msg.setText("")), w=0.14, h=0.05, scale=0.036)
         U.button(o, "ADD", (0.25, -0.2), do_add, w=0.14, h=0.05, scale=0.04, edge=(0.3, 1.0, 0.45, 1), hint="Enter")
         def close():
-            self.money_ui.destroy(); self.money_ui = None; self.accept("escape", self.hide_pause)
+            self.money_ui.destroy(); self.money_ui = None; self.accept("escape", self.game.key_esc)
         U.button(o, "BACK", (0, -0.52), close, w=0.2, h=0.045, scale=0.04, hint="Esc")
         self.accept("escape", close); o.close = close
         upd()
+
+    def pause_e(self):
+        """E closes the pause menu (but not while typing in a pause sub-screen such as ADD MONEY)"""
+        if getattr(self, "money_ui", None): return
+        self.hide_pause()
 
     def hide_pause(self):
         try: self.task_mgr.remove("pause-rec-tick")
@@ -1062,18 +1067,18 @@ class App(ShowBase):
         if self.pause_ui:
             self.pause_ui.destroy(); self.pause_ui = None
         if self.game:
-            self.game.paused = False; self.accept("escape", self.game.key_esc)
+            self.game.paused = False; self.accept("escape", self.game.key_esc); self.accept("e", self.game.key_pause)
 
     def show_controls(self):
         o = DirectFrame(parent=self.aspect2d, frameColor=(0, 0, 0, 0.8), frameSize=(-4, 4, -2, 2), state=DGG.NORMAL)
         U.panel(o, -1.0, 1.0, -0.8, 0.8)
         U.text(o, "CONTROLS", (0, 0.68), 0.07, fg=U.PINK)
         rows = [("W / S  or  Arrows", "Accelerate / brake & reverse  (walk on foot)"), ("A / D  or  Arrows", "Steer"),
-                ("Space", "Handbrake (drift)"), ("Shift", "Nitro  /  run on foot"), ("E", "HOLD E  -  HACK with EX OS HACKERIA (highlighted device)"),
+                ("Space", "Handbrake (drift)"), ("Shift", "Nitro  /  run on foot"), ("V", "HOLD V  -  HACK with EX OS HACKERIA (highlighted device)"),
                 ("F", "Enter / exit / take any car, ride a taxi"),
                 ("Q", "EX OS HACKERIA skill tree"), ("B / N", "CITY BLACKOUT (once unlocked)  /  night contracts (N, or next camera)"), ("Tab (hold) / wheel", "Weapon wheel / cycle weapons"),
-                ("Right / Left mouse", "Aim (over-shoulder) / attack"), ("T  or  Up (on foot)", "Phone (EX IX G9)"), ("E", "Start event / enter FRGARAGE"),
-                ("C", "Camera"), ("R", "Reset car"), ("H", "Horn"), ("G", "Take cover (hold, near a wall, kiosk or car)"), ("M", "Map (click to set a waypoint)"), ("Esc", "Menu  (FIREOUT ONLINE: phone, laptop or menu)"),
+                ("Right / Left mouse", "Aim (over-shoulder) / attack"), ("T  or  Up (on foot)", "Phone (EX IX G9)"), ("V", "Start event / enter FRGARAGE"),
+                ("C", "Camera"), ("R", "Reset car"), ("H", "Horn"), ("G", "Take cover (hold, near a wall, kiosk or car)"), ("M", "Map (click to set a waypoint)"), ("E  /  Esc", "E = Pause menu  -  Esc closes the phone, laptop and menus"),
                 ("SFC 27 football", "WASD move, Space pass, F shoot, R tackle, Shift sprint"),
                 ("Gamepad", "Triggers drive, left stick steers, A enter/exit, RB handbrake")]
         for k, (a, b) in enumerate(rows):

@@ -216,18 +216,20 @@ class Game:
             self.peds.append(p)
 
     # ================================================================ input
-    KEYS = ("f", "e", "c", "r", "h", "m", "t", "escape", "q", "f2", "arrow_up", "enter", "j", "space", "1", "2", "3", "b", "n", "l")
+    # v: interact (was E; E is now the pause menu, Esc only closes things and is reserved for the store overlay)
+    KEYS = ("f", "v", "c", "r", "h", "m", "t", "escape", "q", "f2", "arrow_up", "enter", "j", "space", "1", "2", "3", "b", "n", "l", "e")
 
     def bind_keys(self):
         a = self.app
         for k, f in zip(self.KEYS, (self.key_f, self.key_e, self.key_c, self.key_r, self.key_h, self.toggle_map, self.toggle_phone,
                                     self.key_esc, self.switch_char, self.switch_char, self.key_up, self.key_enter, self.repair_car, self.key_space,
-                                    lambda: self.key_num(0), lambda: self.key_num(1), lambda: self.key_num(2), self.key_b, self.key_n, self.key_l)):
+                                    lambda: self.key_num(0), lambda: self.key_num(1), lambda: self.key_num(2), self.key_b, self.key_n, self.key_l, self.key_pause)):
             a.accept(k, self._key_guard(k, f))
 
     def _key_guard(self, k, f):
         def h():
             m = getattr(self, "match", None)
+            if k == "e": f(); return      # E = pause menu (works during a match too)
             if m is not None and m.key(k): return
             if m is not None and k != "escape": return
             if k == "escape" and self.online.ui is not None and self.overlay is self.online.ui:
@@ -359,7 +361,7 @@ class Game:
             for p in self.peds:
                 if math.hypot(p.x - self.pcar.x, p.y - self.pcar.y) < 15: p.flee = 2.0; p.flee_from = (self.pcar.x, self.pcar.y)
 
-    def key_esc(self):
+    def key_esc(self, pause=False):
         if getattr(self, "hackeria", None) and (self.hackeria.cam_view or self.hackeria.ui is not None):
             if self.hackeria.ui is not None:
                 self.hackeria.close_ui(); return
@@ -380,6 +382,14 @@ class Game:
             if self.ride and self.ride.get("mode") == "menu": self.leave_taxi(); return
             self.close_overlay(); return
         if self.intro_t > 0: self.intro_t = 0.01; return
+        if pause: self.app.show_pause()      # Esc no longer opens the pause menu (E does); the MENU button still does
+
+    def key_menu(self):
+        self.key_esc(True)
+
+    def key_pause(self):
+        """E: open the pause menu, but only when nothing else is open (so typing E in a text field never pauses)"""
+        if self.laptop.ui is not None or self.laptop.phase is not None or self.camapp or self.phone or self.home or self.garage or self.overlay or self.intro_t > 0: return
         self.app.show_pause()
 
     def key_r(self):
@@ -1576,7 +1586,7 @@ class Game:
             if b:
                 b.x, b.y, b.h = gx - 2.5, gy + 1.2, -90.0; b.sync()
             self.fade(0.6)
-            self.toast("SFC 27 STADIUM  -  press [E] at the gate to play", 3.5)
+            self.toast("SFC 27 STADIUM  -  press [V] at the gate to play", 3.5)
             c.ai = TrafficAI(self, c, self.world.nearest_node(c.x, c.y)); c.role = "traffic"
             self.cam_yaw = -90.0; self.cam_pos = None; self.app.sfx("door", 0.6); self.refresh_buttons(); return
         c.ai = TrafficAI(self, c, self.world.nearest_node(c.x, c.y)); c.role = "traffic"
@@ -1720,7 +1730,7 @@ class Game:
         if getattr(self, "home_btn", None): self.home_btn.destroy(); self.home_btn = None
         if sp is None: return
         o = self.home_btn = DirectFrame(parent=self.app.a2dBottomCenter, frameColor=(0, 0, 0, 0), pos=(0, 0, 0.22))
-        U.button(o, "[E]  " + sp[1], (0, 0), self.home_use, w=0.3, h=0.06, scale=0.045, edge=(1.0, 0.55, 0.85, 1), extra=[sp[0]])
+        U.button(o, "[V]  " + sp[1], (0, 0), self.home_use, w=0.3, h=0.06, scale=0.045, edge=(1.0, 0.55, 0.85, 1), extra=[sp[0]])
 
     def home_prompt_off(self):
         for k in ("home_btn", "home_info"):
@@ -1738,7 +1748,7 @@ class Game:
         o = self.home_info = DirectFrame(parent=self.app.a2dTopLeft, frameColor=(0, 0, 0, 0), pos=(0.05, 0, -0.08))
         h = int(self.tod); mi = int((self.tod - h) * 60)
         U.text(o, "HOME  %02d:%02d" % (h, mi), (0.0, 0), 0.055, fg=pk, align=TextNode.A_left, shadow=(0, 0, 0, 0.8))
-        U.text(o, "WASD walk  -  Shift run  -  walk up to things and press E  -  Q switch  -  Esc leave", (0.0, -0.07), 0.04,
+        U.text(o, "WASD walk  -  Shift run  -  walk up to things and press V  -  Q switch  -  Esc leave", (0.0, -0.07), 0.04,
                font=U.FONT_PLAIN, fg=(1, 1, 1, 0.95), align=TextNode.A_left, shadow=(0, 0, 0, 0.9))
 
     def home_sleep(self):
@@ -1747,7 +1757,7 @@ class Game:
         self.toast("Slept until %02d:00  -  game saved" % int(self.tod)); self.home_panel()
 
     def start_shower(self):
-        """open-ended shower: swimsuit on, water + steam loop, slow wide camera, health refills; EXIT SHOWER / E / Esc to leave"""
+        """open-ended shower: swimsuit on, water + steam loop, slow wide camera, health refills; EXIT SHOWER / V / Esc to leave"""
         if not self.home or self.home.get("mode") != "room": return
         from panda3d.core import CardMaker
         me = self.me(); sx, sy = self.world.shower_pos
@@ -1769,7 +1779,7 @@ class Game:
         self.home["drops"] = drops; self.home["steam"] = steam; self.home_prompt_off()
         if self.overlay: self.overlay.destroy()
         o = self.overlay = DirectFrame(parent=self.app.a2dBottomCenter, frameColor=(0, 0, 0, 0), pos=(0, 0, 0.16))
-        U.button(o, "EXIT SHOWER", (0, 0), self.end_shower, w=0.26, h=0.055, scale=0.042, edge=U.CYAN, hint="E")
+        U.button(o, "EXIT SHOWER", (0, 0), self.end_shower, w=0.26, h=0.055, scale=0.042, edge=U.CYAN, hint="V")
         self.fade(0.6); self.app.sfx("door", 0.4)
 
     def end_shower(self):
@@ -2167,7 +2177,7 @@ class Game:
         tl = DirectFrame(parent=a.a2dTopLeft, frameColor=(0, 0, 0, 0)); self.btn_nodes.append(tl)
         self.btn_tl = tl; root.tl = tl
         sm = dict(w=0.105, h=0.04, scale=0.03)
-        U.button(tl, "MENU", (0.13, -0.07), self.key_esc, hint="Esc", **sm)
+        U.button(tl, "MENU", (0.13, -0.07), self.key_menu, hint="E", **sm)
         U.button(tl, "MAP", (0.36, -0.07), self.toggle_map, hint="M", **sm)
         U.button(tl, "PHONE", (0.59, -0.07), self.toggle_phone, hint="T", edge=self.accent(), **sm)
         U.button(tl, "LAPTOP", (0.82, -0.07), lambda: self.laptop.toggle(), hint="L", edge=(0.35, 0.85, 1.0, 1), **sm)
@@ -2228,10 +2238,10 @@ class Game:
         m = self.near_marker()
         if getattr(self, "hackeria", None) and self.hackeria.has_hack_target():
             p, r = self.hold("v_hack")
-            U.button(br, "HACK", (col2, rows[3] if self.pcar else rows[1]), None, hint="E", press=p, release=r,
+            U.button(br, "HACK", (col2, rows[3] if self.pcar else rows[1]), None, hint="V", press=p, release=r,
                      edge=(0.3, 0.95, 1, 1), **bw)
         elif m:
-            U.button(br, {"garage": "GARAGE", "shop": "REFILL", "home": "ENTER HOME"}.get(m["kind"], "START"), (col2, rows[3] if self.pcar else rows[1]), self.key_e, hint="E",
+            U.button(br, {"garage": "GARAGE", "shop": "REFILL", "home": "ENTER HOME"}.get(m["kind"], "START"), (col2, rows[3] if self.pcar else rows[1]), self.key_e, hint="V",
                      edge=U.GOLD, **bw)
         if self.activity:
             U.button(br, "QUIT EVENT", (col1, rows[3]), self.quit_activity, hint="", **bw)
@@ -2390,9 +2400,9 @@ class Game:
             self.race_t.setText("")
         m = self.near_marker()
         if self.garage or self.overlay or self.phone: self.prompt.setText("")
-        elif m: self.prompt.setText("[E] %s" % ("ENTER FRGARAGE" if m["kind"] == "garage" else "ENTER HOME" if m["kind"] == "home" else ("REFILL AMMO (¥300)" if m["kind"] == "shop" else ("PLAY SFC 27" if m["kind"] == "football" else "START " + m["name"]))))
+        elif m: self.prompt.setText("[V] %s" % ("ENTER FRGARAGE" if m["kind"] == "garage" else "ENTER HOME" if m["kind"] == "home" else ("REFILL AMMO (¥300)" if m["kind"] == "shop" else ("PLAY SFC 27" if m["kind"] == "football" else "START " + m["name"]))))
         elif self.miyo_spot(): self.prompt.setText("[N] SUMMON TSUNAMI")
-        elif getattr(self, "bar", None) is not None and self.bar.near(): self.prompt.setText("[E] ORDER A DRINK  -  HIKARI BEACH BAR")
+        elif getattr(self, "bar", None) is not None and self.bar.near(): self.prompt.setText("[V] ORDER A DRINK  -  HIKARI BEACH BAR")
         elif self.pcar is None and self.ride is None and self.taxi_ai_arrived() and math.hypot(self.taxi.x - me.x, self.taxi.y - me.y) < 8:
             self.prompt.setText("[F] RIDE JP TAXI")
         elif self.pcar is None and self.ride is None and any(math.hypot(o.x - me.x, o.y - me.y) < o.spec["hl"] + 2.3 for o in self.cars_near(me.x, me.y, 7)

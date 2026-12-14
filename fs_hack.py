@@ -297,7 +297,7 @@ class Hackeria:
         self._prompt = ""
         if self.g.overlay or self.g.home or self.g.garage or self.cam_view:
             if self.cam_view:
-                self._prompt = "[HOLD E] HACK FROM CAMERA    [N] NEXT CAM    [Esc] EXIT FEED"
+                self._prompt = "[HOLD V] HACK FROM CAMERA    [N] NEXT CAM    [Esc] EXIT FEED"
             return
         px, py = self._player_xy()
         fx, fy = self._facing()
@@ -334,7 +334,7 @@ class Hackeria:
         if locked:
             self._prompt = "[LOCKED] %s  -  unlock in %s (Q)" % (p["label"], OS_NAME)
         else:
-            self._prompt = "[HOLD E] HACK  -  %s" % p["label"]
+            self._prompt = "[HOLD V] HACK  -  %s" % p["label"]
 
     def _update_highlight(self):
         # flat cyan tint on the selected prop, no bloom
@@ -480,7 +480,7 @@ class Hackeria:
         try:
             from panda3d.core import KeyboardButton
             mw = self.g.app.mouseWatcherNode
-            return mw.is_button_down(KeyboardButton.ascii_key("e"))
+            return mw.is_button_down(KeyboardButton.ascii_key("v"))
         except Exception:
             return False
 
@@ -491,7 +491,7 @@ class Hackeria:
                 self._pick_target()
         p = self.target
         if self.cam_view and p is None:
-            return True  # consume E while in feed
+            return True  # consume V while in feed
         if p is None:
             return False
         kind = p["kind"]
@@ -808,7 +808,7 @@ class Hackeria:
         if self.g.phone:
             self.g.toggle_phone()
         o = self._panel("PHONE LINK")
-        U.text(o, "Elijer's street OS. Highlight a device and hold E to HACK.",
+        U.text(o, "Elijer's street OS. Highlight a device and hold V to HACK.",
                (0, 0.58), 0.03, fg=(0.85, 0.9, 0.95, 1), font=U.FONT_PLAIN)
         U.button(o, "SKILL TREE", (0, 0.35), self.open_skills, w=0.32, h=0.055, scale=0.04, edge=(0.3, 0.9, 1, 1))
         U.button(o, "NIGHT CONTRACTS", (0, 0.18), self.open_contracts, w=0.32, h=0.055, scale=0.04, edge=(0.95, 0.75, 0.2, 1))
